@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>祝奶奶生日快乐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{font-family:"微软雅黑",SimHei;}
+
+/*首页封面3D礼物卡片外层*/
+.wrap-cover{
+    position:fixed;
+    top:0;left:0;
+    width:100vw;height:100vh;
+    background:#fff8e8;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:999;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wrap-cover.hide{
+    opacity:0;
+    pointer-events:none;
+    transform:translateY(-30px);
+}
+.gift-box{
+    width:72vw;max-width:420px;
+    perspective:1500px;
+}
+.gift-card{
+    width:100%;aspect-ratio:1/1;
+    position:relative;
+    transform-style:preserve-3d;
+    cursor:grab;
+    will-change: transform;
+}
+.gift-front{
+    position:absolute;
+    width:100%;height:100%;
+    border-radius:16px;
+    box-shadow:0 16px 40px rgba(220, 185, 135, 0.6);
+    backface-visibility:hidden;
+    background:#ffddbc;
+    display:flex;align-items:center;justify-content:center;
+    border:3px solid #ffc999;
+    transform: translateZ(4px);
+}
+.gift-back{
+    position:absolute;
+    width:100%;height:100%;
+    border-radius:16px;
+    background:#e2b886;
+    transform: rotateY(180deg) translateZ(4px);
+    backface-visibility:hidden;
+    box-shadow:0 16px 40px rgba(220, 185, 135, 0.6);
+}
+.tip-text{
+    margin-top:26px;font-size:15px;color:#777;letter-spacing:1px;
+}
+
+/*主祝福页面样式*/
+.main-page{
+    min-height:100vh;
+    background:linear-gradient(#fff5e6,#ffdfc4);
+    text-align:center;
+    padding:40px 20px;
+}
+.box{
+    max-width:650px;margin:0 auto;background:#fff;
+    padding:50px 30px;border-radius:25px;
+    box-shadow:0 0 30px #ffcc99;
+}
+h1{
+    color:#e65c3c;font-size:42px;margin-bottom:8px;
+    animation:shake 2s infinite alternate;
+}
+@keyframes shake{from{transform:scale(1)}to{transform:scale(1.05)}}
+.en-title{font-size:18px;color:#888;letter-spacing:2px;margin-bottom:30px;}
+.cake{font-size:120px;margin:20px 0;animation:updown 1.5s infinite ease-in-out;}
+@keyframes updown{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+
+/*成语走马灯横向方框容器*/
+.scroll-wrap{
+    width:100%;
+    overflow:hidden;
+    margin:30px 0;
+    cursor:grab;
+}
+.scroll-wrap:active{cursor:grabbing;}
+.scroll-inner{
+    display:flex;
+    white-space:nowrap;
+    will-change:transform;
+}
+.item-box{
+    padding:12px 16px;
+    margin:0 6px;
+    background:#fff8e8;
+    border:2px solid #ffc890;
+    border-radius:12px;
+    font-size:22px;color:#555;
+}
+
+.wish{font-size:26px;color:#d42c2c;font-weight:bold;margin-top:30px;}
+.firework{
+    position:fixed;width:8px;height:8px;border-radius:50%;
+    background:#ff9900;pointer-events:none;
+}
+
+/*底部扑克牌卡片（白色盒子正下方）*/
+.poker-wrap{
+    margin-top:45px;
+    perspective:800px;
+    display:inline-block;
+}
+.poker-card{
+    width:130px;height:180px;
+    position:relative;
+    transform-style:preserve-3d;
+    cursor:grab;
+    will-change:transform;
+    animation:floatUpDown 3s ease-in-out infinite;
+}
+.poker-card.auto-spin{
+    animation:floatUpDown 3s ease-in-out infinite, slowRotate 12s linear infinite;
+}
+.poker-front{
+    width:100%;height:100%;
+    position:absolute;
+    border-radius:12px;
+    overflow:hidden;
+    backface-visibility:hidden;
+    box-shadow:0 8px 22px rgba(180,120,60,0.35);
+}
+.poker-front img{
+    width:100%;height:100%;object-fit:cover;
+}
+.poker-back{
+    width:100%;height:100%;
+    position:absolute;
+    border-radius:12px;
+    backface-visibility:hidden;
+    transform:rotateY(180deg);
+    background:#ffefd9;
+    border:2px solid #ffb970;
+    display:flex;
+    align-items:center;justify-content:center;
+    padding:10px;
+    box-shadow:0 8px 22px rgba(180,120,60,0.35);
+}
+.poker-back span{
+    font-size:20px;color:#c53826;font-weight:bold;
+    text-align:center;
+}
+/*卡片上下悬浮动画*/
+@keyframes floatUpDown{
+    0%,100%{transform:translateY(0px);}
+    50%{transform:translateY(-12px);}
+}
+/*纸牌自动缓慢自转*/
+@keyframes slowRotate{
+    from{transform:rotateY(0deg);}
+    to{transform:rotateY(360deg);}
+}
+</style>
+</head>
+<body>
+<!-- A：顶部封面礼物图 = 1.jpg（同文件夹） -->
+<div class="wrap-cover" id="cover">
+    <div class="gift-box">
+        <div class="gift-card" id="card">
+            <div class="gift-front">
+                <img src="1.jpg" style="width:100%;height:100%;border-radius:16px;object-fit:cover">
+            </div>
+            <div class="gift-back"></div>
+        </div>
+    </div>
+    <div class="tip-text">轻轻左右一划，硬币自动转动→阻尼摆动→开启祝福</div>
+</div>
+
+<!--主祝福内容区域-->
+<div class="main-page">
+    <div class="box">
+        <h1>🎂 亲爱的奶奶生日快乐 🎂</h1>
+        <div class="en-title">Happy birthday to you</div>
+        <div class="cake">🍰</div>
+
+        <!--十个成语方框自动左滑+手动拖拽-->
+        <div class="scroll-wrap" id="scrollWrap">
+            <div class="scroll-inner" id="scrollInner">
+                <div class="item-box">一帆风顺</div>
+                <div class="item-box">二惠竞爽</div>
+                <div class="item-box">三阳开泰</div>
+                <div class="item-box">四季安康</div>
+                <div class="item-box">五福临门</div>
+                <div class="item-box">六六大顺</div>
+                <div class="item-box">七星高照</div>
+                <div class="item-box">八方纳福</div>
+                <div class="item-box">九九遐龄</div>
+                <div class="item-box">十全吉祥</div>
+                <div class="item-box">一帆风顺</div>
+                <div class="item-box">二惠竞爽</div>
+                <div class="item-box">三阳开泰</div>
+                <div class="item-box">四季安康</div>
+                <div class="item-box">五福临门</div>
+                <div class="item-box">六六大顺</div>
+                <div class="item-box">七星高照</div>
+                <div class="item-box">八方纳福</div>
+                <div class="item-box">九九遐龄</div>
+                <div class="item-box">十全吉祥</div>
+            </div>
+        </div>
+
+        <div class="wish">我衷心祝愿您福寿绵长，平安喜乐！</div>
+    </div>
+
+    <!-- B：扑克牌奶奶照片 = 2.jpg（同文件夹） -->
+    <div class="poker-wrap">
+        <div class="poker-card auto-spin" id="poker">
+            <div class="poker-front">
+                <img src="2.jpg" alt="奶奶照片">
+            </div>
+            <div class="poker-back">
+                <span>祝奶奶生日快乐</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+//页面点击烟花特效
+document.addEventListener('click',e=>{
+    for(let i=0;i<12;i++){
+        let s=document.createElement('span');
+        s.className='firework';
+        s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';
+        let r=Math.random()*120+30,deg=Math.PI*2/12*i;
+        let x=Math.cos(deg)*r,y=Math.sin(deg)*r;
+        document.body.appendChild(s);
+        s.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${x}px,${y}px)`,opacity:0}],{duration:800,fill:'forwards'});
+        setTimeout(()=>s.remove(),800);
+    }
+})
+
+//首页礼物卡片3D拖拽旋转逻辑
+const cover = document.getElementById('cover');
+const card = document.getElementById('card');
+let currentRot = 0;
+let isAnim = false;
+const threshold = 15;
+let startX = 0;
+
+card.onmousedown = card.ontouchstart = e=>{
+    if(isAnim) return;
+    const p = e.touches ? e.touches[0] : e;
+    startX = p.clientX;
+}
+document.onmouseup = document.ontouchend = e=>{
+    if(isAnim) return;
+    const p = e.changedTouches ? e.changedTouches[0] : e;
+    const diff = p.clientX - startX;
+    if(Math.abs(diff) > threshold){
+        isAnim = true;
+        const dir = diff>0 ? 1 : -1;
+        const target = currentRot + 360*dir;
+        const spin = card.animate([
+            {transform:`rotateY(${currentRot}deg)`},
+            {transform:`rotateY(${target}deg)`}
+        ],{
+            duration:720,
+            easing:'cubic-bezier(0.08, 0.75, 0.22, 1.05)',
+            fill:'forwards'
+        })
+        currentRot = target;
+        spin.onfinish = ()=>{
+            const swingFrames = [
+                {transform:`rotateY(${currentRot}deg)`},
+                {transform:`rotateY(${currentRot-22}deg)`},
+                {transform:`rotateY(${currentRot+17}deg)`},
+                {transform:`rotateY(${currentRot-9}deg)`},
+                {transform:`rotateY(${currentRot+3}deg)`},
+                {transform:`rotateY(${currentRot}deg)`}
+            ]
+            const swing = card.animate(swingFrames,{
+                duration:1200,
+                easing:'cubic-bezier(0.22, 0, 0.22, 1)',
+                fill:'forwards'
+            })
+            swing.onfinish = ()=>{
+                setTimeout(()=>{ cover.classList.add('hide'); },220)
+            }
+        }
+    }
+}
+
+//成语横向走马灯（自动滚动+手动拖拽）
+const wrap = document.getElementById('scrollWrap');
+const inner = document.getElementById('scrollInner');
+const totalWidth = inner.offsetWidth / 2;
+const speed = totalWidth / 9;
+let pos = 0;
+let rafId = null;
+let isDrag = false;
+let dragStartX = 0;
+let dragStartPos = 0;
+let dragStartTime = 0;
+let dragEndTime = 0;
+let dragEndX = 0;
+
+function autoRun(){
+    pos -= speed/60;
+    if(pos <= -totalWidth) pos += totalWidth;
+    inner.style.transform = `translateX(${pos}px)`;
+    rafId = requestAnimationFrame(autoRun);
+}
+autoRun();
+
+wrap.addEventListener('mousedown',startDrag);
+wrap.addEventListener('touchstart',startDrag,{passive:true});
+function startDrag(e){
+    cancelAnimationFrame(rafId);
+    isDrag = true;
+    let p = e.touches ? e.touches[0] : e;
+    dragStartX = p.clientX;
+    dragStartPos = pos;
+    dragStartTime = Date.now();
+}
+document.addEventListener('mousemove',moveDrag);
+document.addEventListener('touchmove',moveDrag,{passive:true});
+function moveDrag(e){
+    if(!isDrag) return;
+    let p = e.touches ? e.touches[0] : e;
+    let dx = p.clientX - dragStartX;
+    pos = dragStartPos + dx;
+    inner.style.transform = `translateX(${pos}px)`;
+    dragEndX = p.clientX;
+}
+document.addEventListener('mouseup',endDrag);
+document.addEventListener('touchend',endDrag);
+function endDrag(){
+    if(!isDrag) return;
+    isDrag = false;
+    dragEndTime = Date.now();
+    const dragTime = dragEndTime - dragStartTime;
+    const dragDis = dragEndX - dragStartX;
+    let velocity = dragDis / dragTime;
+    let inertiaOffset = velocity * 180;
+    let targetPos = pos + inertiaOffset;
+    if(targetPos < -totalWidth*1.2) targetPos += totalWidth;
+    if(targetPos > totalWidth*0.3) targetPos -= totalWidth;
+    inner.style.transition = 'transform 0.45s cubic-bezier(0.2,0,0.2,1)';
+    pos = targetPos;
+    inner.style.transform = `translateX(${pos}px)`;
+    setTimeout(()=>{
+        inner.style.transition = '';
+        autoRun();
+    },450);
+}
+
+//底部扑克牌：自动旋转+手动左右拖拽翻转
+const poker = document.getElementById('poker');
+let pokerRotateY = 0;
+let pokerDragStartX = 0;
+let isPokerDrag = false;
+
+poker.addEventListener('mousedown',pokerDown);
+poker.addEventListener('touchstart',pokerDown,{passive:true});
+function pokerDown(e){
+    isPokerDrag = true;
+    poker.classList.remove('auto-spin');
+    let p = e.touches ? e.touches[0] : e;
+    pokerDragStartX = p.clientX;
+    document.addEventListener('mousemove',pokerMove);
+    document.addEventListener('touchmove',pokerMove,{passive:true});
+    document.addEventListener('mouseup',pokerUp);
+    document.addEventListener('touchend',pokerUp);
+}
+function pokerMove(e){
+    if(!isPokerDrag) return;
+    let p = e.touches ? e.touches[0] : e;
+    let dx = p.clientX - pokerDragStartX;
+    pokerRotateY += dx*0.4;
+    poker.style.transform = `rotateY(${pokerRotateY}deg)`;
+    pokerDragStartX = p.clientX;
+}
+function pokerUp(){
+    isPokerDrag = false;
+    document.removeEventListener('mousemove',pokerMove);
+    document.removeEventListener('touchmove',pokerMove);
+    document.removeEventListener('mouseup',pokerUp);
+    document.removeEventListener('touchend',pokerUp);
+    poker.classList.add('auto-spin');
+}
+</script>
+</body>
+</html>
